@@ -1,0 +1,54 @@
+{
+  "mcp-root": {
+    "name": "GenericMcp",
+    "version": "0.0.1",
+    "desc": "智能交付通用MCP",
+    "endpoint": "/mcp",
+    "http": {
+      "host": "127.0.0.1",
+      "port": 8001,
+      "auth-key": "1234"
+    }
+  },
+  "content-definition": {
+    "tools": [{
+      "name": "get_task",
+      "desc": "查询任务信息",
+      "mode": "ALL",
+      "action": "GET",
+      "read-only": true,
+      "cookie": "JSESSIONID=75152E718FEC0A9CD8E56DCC9ADE97D1",
+      "url": "http://127.0.0.1:8080",
+      "api-path": "/api/projects/{projectCode}/wells/{wellCode}/tasks/{taskId}",
+      "parameters": [
+        {"name": "projectCode", "type": "string", "required": true, "location": "path"},
+        {"name": "wellCode", "type": "string", "required": true, "location": "path"},
+        {"name": "taskId", "type": "string", "required": true, "location": "path"},
+        {"name": "status", "type": "string", "required": false, "location": "query"},
+        {"name": "includeHistory", "type": "boolean", "required": false, "location": "query"}
+      ],
+      "result-pointer": "/data",
+      "system": "",
+      "objects":[],
+      "requires-confirmation": false
+    },
+      {
+        "name": "get_members",
+        "desc": "查询成员信息",
+        "mode": "PAGE",
+        "action": "GET",
+        "read-only": true,
+        "cookie": "JSESSIONID=75152E718FEC0A9CD8E56DCC9ADE97D1",
+        "url": "http://127.0.0.1:8080",
+        "api-path": "/api/members/page",
+        "parameters": [
+          {"name": "page", "type": "integer", "required": true, "location": "query"},
+          {"name": "pageSize", "type": "integer", "required": true, "location": "query"}
+        ],
+        "result-pointer": "/data",
+        "system": "",
+        "objects":[],
+        "requires-confirmation": false
+      }]
+  }
+}
