@@ -8,6 +8,8 @@ import io.modelcontextprotocol.modern.McpSchema;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
+import java.net.ConnectException;
+import java.net.http.HttpTimeoutException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -61,22 +63,35 @@ public class GenMcpToolDefinition {
     public McpSyncTool createTool(GenMcpToolInfo info) {
         McpSchema.Tool tool = generateTool(info);
         McpSyncTool.Handler handler = (ctx, request) -> {
-            String result = null;
             try {
-                result = genMcpToolExecutor.execute(info, request.arguments());
+                String result = genMcpToolExecutor.execute(info, request.arguments());
+                var toolResult = McpSchema.CallToolResult.builder()
+                        .addContent(McpSchema.TextContent.builder(result).build())
+                        .build();
+                return McpSyncResponse.result(toolResult);
+            } catch (ConnectException e) {
+                return toolError("无法连接下游接口，请确认服务已启动。");
+            } catch (HttpTimeoutException e) {
+                return toolError("请求下游接口超时。");
             } catch (IOException e) {
-                throw new RuntimeException(e);
+                return toolError(e.getMessage() == null ? "读取下游接口失败。" : e.getMessage());
+            } catch (IllegalArgumentException e) {
+                return toolError(e.getMessage() == null ? "工具参数无效。" : e.getMessage());
             } catch (InterruptedException e) {
-                throw new RuntimeException(e);
+                Thread.currentThread().interrupt();
+                return toolError("下游请求已中断。");
             }
-            var toolResult = McpSchema.CallToolResult.builder()
-                    .addContent(McpSchema.TextContent.builder(result).build())
-                    .build();
-            return McpSyncResponse.result(toolResult);
         };
         McpSyncTool mcpSyncTool = McpSyncTool.of(tool, handler);
         log.info("已完成工具创建[{}]",mcpSyncTool.toString());
         return mcpSyncTool;
+    }
+
+    private static McpSyncResponse<McpSchema.CallToolOutcome> toolError(String message) {
+        return McpSyncResponse.result(McpSchema.CallToolResult.builder()
+                .isError(true)
+                .addContent(McpSchema.TextContent.builder(message).build())
+                .build());
     }
 
     public static void main(String[] args) {

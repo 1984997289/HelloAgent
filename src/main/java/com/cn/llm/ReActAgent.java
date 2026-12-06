@@ -47,17 +47,21 @@ public final class ReActAgent {
 
         String instructions;
         try (var stream = ReActAgent.class.getResourceAsStream("/prompt.md")) {
-            if (stream == null) throw new IllegalStateException("缺少类路径资源 /prompt.md");
+            if (stream == null) {
+                throw new IllegalStateException("缺少类路径资源 /prompt.md");
+            }
             instructions = new String(stream.readAllBytes(), StandardCharsets.UTF_8)
                     .replace("{tools}", JSON.writeValueAsString(tools.values()));
         } catch (IOException e) {
             throw new IllegalStateException("读取 ReAct 提示词失败", e);
         }
         List<LLMClient.Message> history = new ArrayList<LLMClient.Message>();
+        System.out.println("我是智能助手的系统提示词："+instructions);
         history.add(new LLMClient.Message("system", instructions));
         history.add(new LLMClient.Message("user", question));
         for (int step = 0; step < maxSteps; step++) {
             String reply = llm.think(history, 0.0, ignored -> {}).strip();
+            System.out.printf("%n[ReAct %d/%d] 模型回复%n%s%n", step + 1, maxSteps, reply);
             history.add(new LLMClient.Message("assistant", reply));
             var action = ACTION.matcher(reply);
             String observation;
@@ -67,9 +71,11 @@ public final class ReActAgent {
                 String name = action.group(1);
                 String input = action.group(2).strip();
                 if (name.equals("Finish") && !input.isEmpty()) return input;
+                System.out.printf("[ReAct %d/%d] Action: %s[%s]%n", step + 1, maxSteps, name, input);
                 observation = tools.containsKey(name)
                         ? invoke(name, input) : "动作无效，请选择可用工具或提供完整的 Finish 答复。";
             }
+            System.out.printf("[ReAct %d/%d] Observation: %s%n", step + 1, maxSteps, observation);
             history.add(new LLMClient.Message("user", "Observation: " + observation));
         }
         throw new IllegalStateException("已达到 " + maxSteps + " 轮，模型仍未给出最终答复");
@@ -83,7 +89,8 @@ public final class ReActAgent {
             return "参数格式错误，请传入一个 JSON 对象。";
         }
         if (arguments == null) return "工具参数必须是 JSON 对象。";
-        var result = mcp.tool(name).arguments(arguments).call();
-        return JSON.writeValueAsString(result);
+        McpSchema.CallToolResult call = mcp.tool(name).arguments(arguments).call();
+        System.out.println("Call:"+call.meta());
+        return JSON.writeValueAsString(call);
     }
 }

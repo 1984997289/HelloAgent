@@ -17,7 +17,7 @@
       "mode": "ALL",
       "action": "GET",
       "read-only": true,
-      "cookie": "JSESSIONID=75152E718FEC0A9CD8E56DCC9ADE97D1",
+      "cookie": "JSESSIONID=58F0BE5A8931F8F2F86B25F07A1145DE",
       "url": "http://127.0.0.1:8080",
       "api-path": "/api/projects/{projectCode}/wells/{wellCode}/tasks/{taskId}",
       "parameters": [
@@ -38,7 +38,7 @@
         "mode": "PAGE",
         "action": "GET",
         "read-only": true,
-        "cookie": "JSESSIONID=75152E718FEC0A9CD8E56DCC9ADE97D1",
+        "cookie": "JSESSIONID=58F0BE5A8931F8F2F86B25F07A1145DE",
         "url": "http://127.0.0.1:8080",
         "api-path": "/api/members/page",
         "parameters": [

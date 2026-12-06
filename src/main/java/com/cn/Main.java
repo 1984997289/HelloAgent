@@ -8,7 +8,7 @@ import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-        String question = String.join(" ", args).strip();
+        String question = "请查询出每页的第一个用户，在每页固定数量10条的情况下";
         if (question.isEmpty()) {
             Scanner console = new Scanner(System.in);
             do {
