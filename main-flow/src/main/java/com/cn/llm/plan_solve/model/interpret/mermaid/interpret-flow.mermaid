@@ -1,0 +1,20 @@
+flowchart TD
+start(["收到用户自然语言"]) --> empty{"用户请求为空白？"}
+empty -->|是| inputError(["抛出输入异常"])
+empty -->|否| messages["使用构造时加载的 interpreter.md 和用户原话组装消息"]
+messages --> model["调用 LLMClient 获取模型回复"]
+model --> blankReply{"模型回复为空白？"}
+blankReply -->|是| invalid(["抛出模型输出异常"])
+blankReply -->|否| parse["使用 Jackson 把回复解析为 Candidate"]
+parse -->|解析失败| invalid
+parse -->|解析成功| status{"候选结果是什么状态？"}
+
+    status -->|ready| goalCheck{"无澄清问题且目标通过契约校验？"}
+    goalCheck -->|是| ready(["返回 Ready 和 GoalSpec"])
+    goalCheck -->|否| invalid
+
+    status -->|needs_clarification| questionCheck{"包含非空问题且没有目标？"}
+    questionCheck -->|是| clarify(["返回 NeedsClarification 和澄清问题"])
+    questionCheck -->|否| invalid
+
+    status -->|缺失或不支持| invalid

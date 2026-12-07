@@ -1,0 +1,19 @@
+flowchart TD
+    start(["接收 Ready 中的 GoalSpec"]) --> goal["读取目标、已知输入、约束和交付项"]
+    goal --> catalog["获取可用能力及其参数和结果契约"]
+    catalog --> propose["将 GoalSpec 和能力清单交给模型规划"]
+    propose --> candidate{"模型返回哪类结果？"}
+
+    candidate -->|报告所需能力缺失| missing(["返回无法规划及缺失原因"])
+    candidate -->|返回候选计划| parse["将候选 JSON 解析为 PlanSpec"]
+    candidate -->|返回格式或状态无效| invalid(["返回候选计划错误"])
+
+    parse -->|解析失败| invalid
+    parse -->|解析成功| capability{"能力标识存在且参数符合契约？"}
+    capability -->|否| invalid
+    capability -->|是| references{"参数引用存在且只引用前序步骤？"}
+    references -->|否| invalid
+    references -->|是| outputs{"每个目标交付项都有有效的步骤结果来源？"}
+    outputs -->|否| invalid
+    outputs -->|是| success(["返回通过结构校验的 PlanSpec"])
+    success --> executor(["交给 Executor 执行业务调用"])

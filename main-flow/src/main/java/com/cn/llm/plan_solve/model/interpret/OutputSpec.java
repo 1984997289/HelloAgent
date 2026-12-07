@@ -1,4 +1,4 @@
-package com.cn.llm.pas.model.interpret;
+package com.cn.llm.plan_solve.model.interpret;
 
 import lombok.Data;
 

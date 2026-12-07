@@ -138,9 +138,9 @@ public final class LLMClient {
             // 角色决定消息的用途，SDK 为不同角色提供各自的添加方法。
             switch (message.role()) {
                 // 系统消息承载 ReAct 提示词和注入后的 MCP 工具清单。
-                case "system" -> request.addSystemMessage(message.content());
+                case "prompt" -> request.addSystemMessage(message.content());
                 // 用户消息承载原始问题。当前 ReAct 也用它承载 Observation。
-                case "user" -> request.addUserMessage(message.content());
+                case "request" -> request.addUserMessage(message.content());
                 // 助手消息保留模型之前的回复，让下一次请求看见先前的 Action。
                 case "assistant" -> request.addAssistantMessage(message.content());
                 // 当前封装只接受以上三种角色。遇到其他角色时在发送请求前报错。

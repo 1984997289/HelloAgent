@@ -1,0 +1,58 @@
+查第 2 页成员，每页 10 条
+{
+  "goal" : {
+    "constraints" : [ {
+      "appliesTo" : [ "member_page" ],
+      "description" : "按每页 10 条进行分页，返回第 2 页成员"
+    } ],
+    "inputs" : {
+      "pageNum" : 2,
+      "pageSize" : 10
+    },
+    "objectives" : "查询成员列表的第 2 页数据",
+    "outputs" : [ {
+      "description" : "第 2 页成员列表",
+      "id" : "member_page"
+    } ],
+    "schemaVersion" : "1"
+  }
+}
+
+每页先筛启用成员再取首位，与每页先取首位再检查是否启用
+每页10条先筛启用成员再取首位
+{
+  "goal" : {
+    "constraints" : [ {
+      "appliesTo" : [ "first_enabled_members_per_page" ],
+      "description" : "每页10条；每页先筛选启用成员，再按该页原顺序取第一位"
+    } ],
+    "inputs" : {
+      "pageSize" : 10
+    },
+    "objectives" : "按每页10条分页，在每页中先筛选启用成员，再取该页第一位启用成员",
+    "outputs" : [ {
+      "description" : "每页按原顺序筛选启用成员后得到的第一位成员",
+      "id" : "first_enabled_members_per_page"
+    } ],
+    "schemaVersion" : "1"
+  }
+}
+
+每页10条先取首位再检查是否启用
+{
+  "goal" : {
+    "constraints" : [ {
+      "appliesTo" : [ "first_member_enable_check" ],
+      "description" : "按原始列表每页 10 条分页，每页先取第一位，再检查该第一位是否启用"
+    } ],
+    "inputs" : {
+      "pageSize" : 10
+    },
+    "objectives" : "按每页 10 条分页，先取每页第一位，再检查该第一位是否启用",
+    "outputs" : [ {
+      "description" : "每页第一位的启用状态检查结果",
+      "id" : "first_member_enable_check"
+    } ],
+    "schemaVersion" : "1"
+  }
+}
